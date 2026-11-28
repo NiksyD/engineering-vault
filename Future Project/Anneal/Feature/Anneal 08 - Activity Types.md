@@ -118,3 +118,50 @@ The enjoyment comes from feedback and flow, not from decoration (the interface r
 A teacher asks for a predict-the-output activity (or picks a preset), reads the draft, and assigns it like any challenge. A
 student answers it on a laptop and on a phone, sees the real output, and the score appears in the class table and the export.
 The expected output is never in the browser before it may be. Tests cover who can see what, in each role.
+
+---
+
+## SQL Activity Types (Planned)
+
+Judge0 supports **`SQL (SQLite 3.27.2)`** (language ID `82`). Because SQLite runs a single `.sql` script per submission, multi-dataset
+testing works by concatenating `schema + seed_rows (test.input) + student_query` before execution, so the runner still produces every
+expected output.
+
+### Reusing the 5 core kinds for SQL
+
+| Kind               | How it works in SQL                                                                                                     |
+| :----------------- | :---------------------------------------------------------------------------------------------------------------------- |
+| Write Query        | Student sees table schemas + sample rows and writes a `SELECT` / `JOIN` / `GROUP BY` query tested on multiple datasets  |
+| Predict the Result | Student reads 1–2 small tables (3–5 rows) and a query (`LEFT JOIN`, `HAVING`, `LIMIT`) and predicts the output rows     |
+| Fix the Query      | Student fixes classic SQL bugs (`= NULL` vs `IS NULL`, `INNER` vs `LEFT JOIN`, `WHERE` vs `HAVING`, missing `DISTINCT`) |
+| Complete the Query | Student fills in missing clauses/keywords (`/*___1___*/` chips for `LEFT JOIN`, `ON`, `GROUP BY`, `DESC`, `COALESCE`)   |
+| Order the Clauses  | Student drags shuffled SQL clauses (`SELECT`, `FROM`, `JOIN`, `WHERE`, `GROUP BY`, `HAVING`, `ORDER BY`) into order     |
+
+### SQL-specific activity ideas
+
+- **Visual Row Tracer:** The SQL counterpart to the Memory Trace stepper. After a `Predict the Result` reveal, step through SQL's
+  logical execution order (`FROM / JOIN` → `WHERE` → `GROUP BY` → `HAVING` → `SELECT / ORDER BY`), showing which rows are kept,
+  filtered out, or grouped at each stage.
+- **SQL Detective (Arcade Campaign):** A multi-level Arcade campaign sharing one story database (e.g. `employees`, `keycard_logs`,
+  `interviews`). Each level asks one investigative question; solving it unlocks the next clue until the student identifies the answer.
+- **Row-Picker / Filter Challenge:** Phone-friendly activity where the student sees a 6-row table and a `WHERE` / `HAVING` query and
+  taps which rows survive instead of typing output text.
+- **Break the Query:** Show a plausible-looking query with a subtle edge-case flaw (such as `NULL` handling or tie-breaking) and ask
+  the student to add or pick one row that exposes the wrong result.
+
+### Workspace UI/UX (Hybrid Approach)
+
+Reuse the outer workspace shell (`AssignmentHeader`, split-pane `Layout`, `Attempts`, `Run` / `Submit`, grading, integrity
+monitoring, and victory stamps), and innovate the three inner surfaces where raw text feels clunky for SQL:
+
+1. **Left Pane — `Tables` Tab (Schema + Sample Data):** Beside `Description` and `Attempts`, show each table's columns, types,
+   `PK`/`FK` badges, and 3–5 sample rows with click-to-copy column names.
+2. **Bottom Console — Rendered Result Tables:** Parse SQLite output (e.g. `.headers on` + `.mode csv` or JSON) into real tables
+   with distinct `NULL` pills and row/cell-level diff highlights (missing, extra, or mismatched cells) instead of raw `|` text.
+3. **SQL-Native Predict & Trace Inputs:** Use an editable mini result grid (or tap-to-select **Row-Picker**) instead of a raw
+   `<textarea>` for `Predict the Result`, and use a stage-by-stage **Visual Row Tracer** (`FROM/JOIN` → `WHERE` → `GROUP BY` →
+   `SELECT`) instead of a variable watch table.
+
+**Phased rollout:**
+- **Phase 1:** Reuse the 5 existing workspaces + add the `Tables` schema tab and Result Table renderer.
+- **Phase 2:** Add Row-Picker, Visual Row Tracer, and a `SQL Detective` Arcade campaign.
