@@ -442,6 +442,13 @@ An activity is a kind of challenge in the same bank, assigned with the same dial
 - [x] **Student look:** arcade-dark theme and a `/pantry` component showcase (`d8a22c1`), trace player animations (`6c92747`), card view for assignments on narrow screens (`d10bf39`), challenge type column in the bank.
 - [ ] **Pattern printing is not a new kind.** Add presets for it (stars, pyramids, tables) to the write-a-program presets.
 - [ ] Hint ladder for every kind, written when the agent drafts the activity (no per-student AI cost, no student data to an AI).
+- [ ] **8.10 Web activities (HTML, CSS, then JavaScript).** Plan: `docs/adr/0017-web-activities.md` (Proposed).
+  - [x] Phase 1 (2026-11-30): `features/web/`, declarative checks (exists, text, attr, style), one engine string shared by the sandboxed preview and headless Chromium, `verifyWebActivity` (reference passes, starter fails), grading, 8 tests in real Chrome. Not committed yet, not shown in the UI.
+  - [ ] Phase 2: student workspace (three panes, debounced preview, check list).
+  - [ ] Phase 3: storage and assigning (language `web`, migration, RLS, pgTAP).
+  - [ ] Phase 4: Chromium runner service for verification and the recorded grade.
+  - [ ] Phase 5: agent pipeline (draft, run reference, run starter, repair).
+  - [ ] Phase 6: JavaScript `call` checks and DOM events.
 
 ---
 
