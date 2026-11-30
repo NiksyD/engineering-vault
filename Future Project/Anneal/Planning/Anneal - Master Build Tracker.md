@@ -4,7 +4,7 @@ category: Project Management & Execution Tracker
 doc-status: Active
 priority: P0
 created: 2026-11-13
-updated: 2026-11-13
+updated: 2026-11-30
 tags:
   - anneal
   - roadmap
@@ -389,9 +389,13 @@ The current Supabase project (`luazktalkqeoeouhxnpl`) is the development databas
 
 ---
 
-## Milestone 8: Activity types (planned 2026-11-24)
+## Milestone 8: Activity types (planned 2026-11-24, five kinds, sets, SQL Lab and Arcade built by 2026-11-30)
 
 *Spec: [[Anneal 08 - Activity Types]]. Can run in parallel with the pilot. Nothing here has been tried with a student or teacher.*
+
+**State on 2026-11-30 (checked, not assumed):** `npx tsc --noEmit` passes, `npm run test` passes (477 passed, 26 skipped, which are the live and database suites), `eslint` has 0 errors and 7 warnings. **Not run today:** `npm run build`, `npm run format:check`, `npm run db:test` (pgTAP), and every e2e script. The ticks below mean the code is in the repo and unit tests pass, not that a database or browser run was repeated.
+
+**Scope warning:** the plan said "build item 1, look at how students use it, then decide the rest." All five kinds, sets, SQL, Java and Arcade were built before anyone used the first. The open question for the pilot teacher now is what to keep, not what to build.
 
 An activity is a kind of challenge in the same bank, assigned with the same dialog and scored in the same table. Only authoring, the student screen and how the answer is checked differ.
 
@@ -407,8 +411,22 @@ An activity is a kind of challenge in the same bank, assigned with the same dial
   - [ ] Whole-answer grading only: right or wrong, no partial credit for lines.
   - [ ] The answer box is a proportional-font text area (the code editor auto-closes brackets, which would fight typing output). Columns of output do not line up.
 - [ ] **8.2 Settle the reveal rule and ungraded practice** with the pilot teacher. Built as a default: shown after a correct answer, after all attempts, after three wrong attempts, or when closed. Zero-point practice is still not allowed.
-- [ ] **8.3 Fix the bug**, then **8.4 Put the lines in order**, then **8.5 Complete the code**, in that order, if the pilot says so.
-- [ ] **8.6 Practice sets:** the agent drafts a ladder of mixed activities on one topic, each verified. Needs at least two kinds.
+- [x] **8.3 Fix the bug** built 2026-11-27 (`c354709`, migration `20261129110000_fix_bug_kind.sql`). Buggy starter code that fails a test, working reference; reuses the write workspace and runner. Not tried with a student or teacher.
+- [x] **8.4 Put the lines in order** built 2026-11-27 (`9aba3cb`, `20261129120000_order_lines_kind.sql`). Shuffled lines in `starter_files`, the real program in `reference_files`; drag board (`order-lines-workspace.tsx`); the shuffle is seeded and never equals the original (`features/agent/order-lines.ts`).
+- [x] **8.5 Complete the code** built 2026-11-27 (`b9a3ec5`, `20261129130000_complete_code_kind.sql`). Blanks marked `/*___1___*/`, filled on screen, runner checks the filled program (`complete-code-workspace.tsx`, with a test).
+- [x] **8.6 Practice sets** built 2026-11-29 to 2026-11-30, **for each kind rather than as a mixed ladder**. A set is one challenge holding 2 to 8 problems (spec JSON in `starter_files[0]`, answers saved as one JSON file). Predict (partial credit per problem, migrations `20261130190000`/`200000`, 1 to 8 hidden tests), Bug Hunt (`fix-set`), Complete (`complete-set`), Order (`order-set`), Write a Program in C or Java (`write-set`). Each has its own agent pipeline in `features/agent/*-set-pipeline.ts` and unit tests. Unified set navigation in the student workspace.
+  - [ ] **The mixed ladder** (predict, then complete, then fix, then write, on one topic) is still not built. Today a set is one kind.
+  - [ ] No e2e script for fix, order, complete or set activities. Only `e2e:predict` and `e2e:predict-agent` exist. Not accessibility-scanned.
+  - [ ] No ADR written after 0016. The set format, SQL Lab and Arcade each need one.
+- [x] **8.7 SQL Lab** built 2026-11-29 (`a03f49c`, `c0476d0`, `95da4e5`, `0f00775`). Language `sql` (migration `20261130170000`). **The spec said SQLite on Judge0 (id 82). What shipped runs MySQL 8 on our own runner service** (`mysql-runner/`, `lib/runner/mysql.ts`, env `MYSQL_RUNNER_URL`, `MYSQL_RUNNER_TOKEN`): a sandbox user limited to throwaway `run_*` databases. `lib/runner/server.ts` sends `sql` to MySQL when the URL is set and falls back to Judge0 SQLite when it is not. A SQL Lab is one challenge with ordered steps (`lab.json`, setup SQL, optional check SQL). Student side: `sql-workspace.tsx`, `sql-result-table.tsx` (rendered result tables), `sql-prediction-grid.tsx` (editable grid for predict). Agent: `sql-lab-pipeline.ts`. Java also added as a runner language (`a03f49c`).
+  - [ ] The MySQL runner host is not decided or deployed (it extends D3). Judge0 SQLite is a different dialect, so a lab verified on one can fail on the other.
+  - [ ] Row-Picker, Visual Row Tracer and SQL Detective (spec phase 2) not built. The `Tables` schema tab is not built (the left pane has Tasks and Attempts only).
+- [x] **8.8 Arcade campaigns** built 2026-11-27 to 2026-11-30 (`1c979da`, migrations `20261130100000` to `140000`). System-provided, ordered paths through all five kinds: "C Fundamentals Dungeon", 5 stages (Output Tracing, Complete Code, Fix the Bug, Order Lines, Write Code) by 5 levels, a boss level each, plus a certificate with a verification code. Tables `campaigns`, `campaign_wings`, `campaign_levels`, `arcade_progress`, `campaign_certificates`; level answers are only read by the server. A teacher can assign a campaign to a class (`class_campaigns`) and see progress. Every code level has 2 visible and 2 hidden tests. Pages `/arcade` and `/certificates`. **This was not in the plan.**
+  - [ ] Campaigns are C only (the table forbids other languages). Not tried with a student. The UI wording ("Dungeon", boss levels) is a theme the pilot teacher has not seen.
+- [x] **8.9 Teacher workspaces and AI quota** (`ddc5589`, `7a261f9`, `20261130150000`). A workspace per teacher with plan tier (free, pro, teams), collaborators with four switches (use AI, manage students, assign, override scores), a switcher, and collaborator names on work. AI use is limited by tokens (5 hour and monthly windows, `features/agent/quota.ts`) instead of only 20 drafts a day, with a usage dialog. **This changes the M4 daily-limit rule; see ADR 0013 direction.** Not tried with a teacher.
+  - [ ] Check that every access rule for collaborators has a pgTAP test (no `workspaces` test file exists yet in `supabase/tests`).
+- [x] **Admin and invites:** admin page for teacher invites, invites bound to an email (`20261130160000`, `2166640`).
+- [x] **Student look:** arcade-dark theme and a `/pantry` component showcase (`d8a22c1`), trace player animations (`6c92747`), card view for assignments on narrow screens (`d10bf39`), challenge type column in the bank.
 - [ ] **Pattern printing is not a new kind.** Add presets for it (stars, pyramids, tables) to the write-a-program presets.
 - [ ] Hint ladder for every kind, written when the agent drafts the activity (no per-student AI cost, no student data to an AI).
 

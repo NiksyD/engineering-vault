@@ -1,11 +1,11 @@
 ---
 title: "Anneal 08 - Activity Types"
 category: Feature Spec
-doc-status: Predict the output built; the rest planned
+doc-status: Five kinds, sets, SQL Lab and Arcade built; untried with users
 priority: P1
 milestone: 8
 created: 2026-11-24
-updated: 2026-11-24
+updated: 2026-11-30
 tags:
   - anneal
   - feature
@@ -53,17 +53,48 @@ is correct by construction.
 Items 2 to 4 were already listed as other preset types in the Milestone 4 backlog. Build item 1 first, look at how students
 and the teacher use it, then decide the rest.
 
-## Status
+## Status (updated 2026-11-30)
 
-**Predict the output is built** (2026-11-24, ADR 0016 in the repo) with the answer-reveal rule, hints, scratch space, drafting by the
-agent, and a teacher view. The data sketch below is what was built. It has not been tried with a student or a teacher. Fix the bug,
-put the lines in order, complete the code and practice sets are not started.
+All four planned kinds are built, plus things the plan did not list. None has been tried with a student or a teacher.
 
-## Practice sets (later)
+| Kind | Built | Where |
+| :--- | :--- | :--- |
+| Predict the output | 2026-11-24, ADR 0016 | `predict-workspace.tsx`, `predict-pipeline.ts` |
+| Fix the bug | 2026-11-27 | `20261129110000_fix_bug_kind.sql` |
+| Put the lines in order | 2026-11-27 | `order-lines-workspace.tsx`, seeded shuffle in `order-lines.ts` |
+| Complete the code | 2026-11-27 | `complete-code-workspace.tsx`, blanks `/*___1___*/` |
+| Practice sets (per kind) | 2026-11-29 to 30 | `*-set.ts`, `*-set-pipeline.ts` |
+| SQL Lab (MySQL 8) | 2026-11-29 | `sql-workspace.tsx`, `mysql-runner/` |
+| Arcade campaigns | 2026-11-27 to 30 | `features/arcade/`, `/arcade`, `/certificates` |
 
-A set is an ordered group of activities on one topic, assigned together: a ladder from predict, to complete, to fix, to write.
-"Make me a loops practice set" would have the agent draft the whole ladder, each activity verified before students see any of
-it. This is the real selling point for a teacher, but it needs at least two kinds to exist first.
+The agent's `kind` list is now `write_program`, `predict_output`, `fix_bug`, `order_lines`, `complete_code`, and the database
+function `check_activity` refuses anything else. Language is `c`, `java` or `sql`.
+
+Not done: the two open questions (answer reveal rule, zero-point practice) are still decided by default, not by the pilot
+teacher, and there are no e2e checks or accessibility scans for the four newer kinds.
+
+## Practice sets (built per kind, mixed ladder still open)
+
+A set is one challenge holding 2 to 8 problems of the same kind, assigned as one assignment. The spec JSON lives in the first
+starter file and the student's answers are saved as one JSON file, so no new tables were needed. Predict sets use one hidden test
+per problem and give partial credit (a full score is needed to count as already correct). Bug Hunt, Complete, Order and Write sets
+(C or Java) have their own agent pipelines and checks, each verified by the runner before a student sees it.
+
+The original idea, a ladder that mixes kinds (predict, then complete, then fix, then write) on one topic, is **not built**. Arcade
+campaigns come closest, but they are fixed system content, not something the agent drafts for a teacher.
+
+## SQL Lab (built, differs from the plan)
+
+The plan below ("SQL Activity Types (Planned)") assumed SQLite on Judge0. What was built runs **MySQL 8 on our own runner**
+(`mysql-runner/`, sandbox user limited to `run_*` databases). A lab is one challenge with ordered steps, setup SQL and optional check
+SQL. Judge0 SQLite stays as a fallback when `MYSQL_RUNNER_URL` is not set, but the two dialects differ. Built from the plan: result
+tables with NULL shown, a prediction grid for predict. Not built: the `Tables` schema tab, Row-Picker, Visual Row Tracer, SQL Detective.
+
+## Arcade campaigns (not in the plan)
+
+An ordered path through all five kinds: "C Fundamentals Dungeon" has 5 stages by 5 levels with a boss level each, progress per
+student, and a certificate with a verification code. A teacher can assign a campaign to a class and see progress. Level answers
+are read by the server only. C only for now. The pilot teacher should say whether the game theme suits their students.
 
 ## How the first kind could fit the data (a sketch, to confirm when building)
 
@@ -121,7 +152,7 @@ The expected output is never in the browser before it may be. Tests cover who ca
 
 ---
 
-## SQL Activity Types (Planned)
+## SQL Activity Types (original plan, see "SQL Lab" above for what was built)
 
 Judge0 supports **`SQL (SQLite 3.27.2)`** (language ID `82`). Because SQLite runs a single `.sql` script per submission, multi-dataset
 testing works by concatenating `schema + seed_rows (test.input) + student_query` before execution, so the runner still produces every
