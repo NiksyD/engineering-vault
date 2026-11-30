@@ -90,6 +90,15 @@ The plan below ("SQL Activity Types (Planned)") assumed SQLite on Judge0. What w
 SQL. Judge0 SQLite stays as a fallback when `MYSQL_RUNNER_URL` is not set, but the two dialects differ. Built from the plan: result
 tables with NULL shown, a prediction grid for predict. Not built: the `Tables` schema tab, Row-Picker, Visual Row Tracer, SQL Detective.
 
+SQL now has the same set kinds as C and Java (2026-11-30): write a query, complete the query, order the clauses (one clause per
+line, shuffled like code lines), as well as predict and fix. A bug that turned SQL complete and order requests into single
+queries is fixed, so older SQL challenges made that way are singles and must be drafted again.
+
+**Distractors (2026-11-30).** Order activities in all three languages can mix in wrong lines that do not belong, so the student
+chooses which tiles to use as well as their order. 1 to 3 per problem, about a third of the lines at most, climbing across a set.
+Each distractor is checked by running the program with it in place of the line it imitates, and dropped if the program still
+passes. Not yet checked with students or a teacher.
+
 ## Arcade campaigns (not in the plan)
 
 An ordered path through all five kinds: "C Fundamentals Dungeon" has 5 stages by 5 levels with a boss level each, progress per
