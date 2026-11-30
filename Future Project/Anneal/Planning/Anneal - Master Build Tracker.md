@@ -444,10 +444,10 @@ An activity is a kind of challenge in the same bank, assigned with the same dial
 - [ ] Hint ladder for every kind, written when the agent drafts the activity (no per-student AI cost, no student data to an AI).
 - [ ] **8.10 Web activities (HTML, CSS, then JavaScript).** Plan: `docs/adr/0017-web-activities.md` (Proposed).
   - [x] Phase 1 (2026-11-30): `features/web/`, declarative checks (exists, text, attr, style), one engine string shared by the sandboxed preview and headless Chromium, `verifyWebActivity` (reference passes, starter fails), grading, 8 tests in real Chrome. Not committed yet, not shown in the UI.
-  - [ ] Phase 2: student workspace (three panes, debounced preview, check list).
-  - [ ] Phase 3: storage and assigning (language `web`, migration, RLS, pgTAP).
-  - [ ] Phase 4: Chromium runner service for verification and the recorded grade.
-  - [ ] Phase 5: agent pipeline (draft, run reference, run starter, repair).
+  - [x] Phase 2 (2026-12-01): `features/web/components/web-workspace.tsx`, three panes with a debounced preview, Run shows the check list, tabs on phones; try it at `/pantry/web` in development. Checked in Chrome on desktop and phone width. Not tested with a student, no stored activity yet.
+  - [x] Phase 3 (2026-12-01, code only): migration `20261201100000_web_language.sql` (enum value only, checks are test rows, files packed as JSON), grading in `gradeSubmission`, `verifyWebChallenge`, student screen and teacher view. `npm run check` and `npm run build` pass. **Not yet:** migration not applied to any database, no end-to-end run, no pgTAP test (no new table or policy), nothing can create a web activity until phase 5.
+  - [x] Phase 4 (2026-12-01): `web-runner/` (container with headless Chromium, token required, no network, hard deadline, 3 at a time), client `features/web/remote-runner.ts`, `WEB_RUNNER_URL` and `WEB_RUNNER_TOKEN`. Grading now runs in an isolated browser world, so a student script cannot fake the grade (tested with a page that replaces the engine). Built and run in Docker as a non-root user. **Not yet:** nobody has hosted it (runbook says how), no HTTPS or monitoring set up, not run against the app and a database.
+  - [x] Phase 5 (2026-12-01): `features/agent/web-pipeline.ts`, Web language and Build a page in the studio, intake accepts web pages. Tried with the real model and Chromium: 4 of 4 presets verified. Guards found by reading drafts (values not in the statement are dropped). `npm run check` and `npm run build` pass. **Not yet:** migration not applied, no end-to-end run in the app, nobody has used it.
   - [ ] Phase 6: JavaScript `call` checks and DOM events.
 
 ---
