@@ -451,7 +451,7 @@ An activity is a kind of challenge in the same bank, assigned with the same dial
   - [x] First full pass (2026-12-01): `web` added to the dev database; `npm run e2e:web` drafts, assigns, solves and submits a page with the real model and Chrome, 12 of 12. It found two bugs (Submit confirmation never opened; student submit graded without a web runner). Production database not touched; runner not hosted yet.
   - [x] Grading without a server (2026-12-01): `WEB_CHROMIUM=bundled` uses `@sparticuz/chromium` inside the app; e2e 12 of 12 locally. Not yet tried on Vercel (do one submit on a preview).
   - [x] Teacher view redesign (2026-12-01): three tabs (Overview, Checks, Code), status badge instead of a banner, checks table with what the browser looks for, web-specific assistant suggestions. Also ran on Vercel with the bundled Chromium (draft verified in 12s).
-  - [ ] Phase 6: JavaScript `call` checks and DOM events.
+  - [x] Phase 6 (2026-12-01): `call` checks (function name, arguments, expected result), click and type steps, `fromScript`; one shared grader (`web-runner/grader.mjs`); e2e `npm run e2e:web-js` 12 of 12 with the real model. A hard-coded answer scores below full marks via a hidden second call.
 
 ---
 
