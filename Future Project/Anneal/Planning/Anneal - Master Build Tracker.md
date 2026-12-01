@@ -450,6 +450,7 @@ An activity is a kind of challenge in the same bank, assigned with the same dial
   - [x] Phase 5 (2026-12-01): `features/agent/web-pipeline.ts`, Web language and Build a page in the studio, intake accepts web pages. Tried with the real model and Chromium: 4 of 4 presets verified. Guards found by reading drafts (values not in the statement are dropped). `npm run check` and `npm run build` pass. **Not yet:** migration not applied, no end-to-end run in the app, nobody has used it.
   - [x] First full pass (2026-12-01): `web` added to the dev database; `npm run e2e:web` drafts, assigns, solves and submits a page with the real model and Chrome, 12 of 12. It found two bugs (Submit confirmation never opened; student submit graded without a web runner). Production database not touched; runner not hosted yet.
   - [x] Grading without a server (2026-12-01): `WEB_CHROMIUM=bundled` uses `@sparticuz/chromium` inside the app; e2e 12 of 12 locally. Not yet tried on Vercel (do one submit on a preview).
+  - [x] Teacher view redesign (2026-12-01): three tabs (Overview, Checks, Code), status badge instead of a banner, checks table with what the browser looks for, web-specific assistant suggestions. Also ran on Vercel with the bundled Chromium (draft verified in 12s).
   - [ ] Phase 6: JavaScript `call` checks and DOM events.
 
 ---
