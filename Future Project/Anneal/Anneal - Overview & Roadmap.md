@@ -21,6 +21,7 @@ This note is the entry point. Read it first, then follow the links.
 - [[Anneal - Master Build Tracker]]: the milestone checklist. Update it at the start and end of every task.
 - [[Anneal - Architecture & Data Model]]: stack, tables, routes, security rules.
 - [[Anneal - Open Decisions]]: choices that are not settled yet, each with a recommendation.
+- [[Anneal - Company Launch Plan]]: running Anneal as a paid product, stage by stage, with costs.
 - Coding standard: `anneal-ui/docs/standards/coding-standard.md`. The short version is in `anneal-ui/AGENTS.md`.
 
 **Feature specs**
