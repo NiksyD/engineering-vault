@@ -173,6 +173,42 @@ Everything else in the table needs a paid plan once real schools use Anneal.
 
 ---
 
+## 5b. Pricing at ₱549 per teacher per month
+
+Assumes ₱57 to the dollar, about 30 students per teacher, 50 code runs per student per month, and every teacher paying the full price. Estimates, not quotes.
+
+Cost per teacher: Gemini about ₱68, payment fees about ₱19 (3.5%, check the real rate), Sandbox runs about ₱14. Net about ₱450 per teacher.
+
+| Paying teachers | Revenue / month | Variable cost | Fixed cost | Profit before staff and tax |
+|---|---|---|---|---|
+| 5 | ₱2,745 | ₱3,056 total | | about -₱310 |
+| 6 (break-even) | ₱3,294 | ₱3,150 total | | about +₱140 |
+| 10 | ₱5,490 | | | about ₱2,000 |
+| 100 | ₱54,900 | ₱10,100 | ₱4,700 | about ₱40,000 |
+| 250 | ₱137,000 | ₱25,000 | ₱11,400 | about ₱100,000 |
+| 500 | ₱274,500 | ₱50,500 | ₱22,800 | about ₱201,000 |
+| 1,000 | ₱549,000 | ₱101,000 | ₱45,600 | about ₱402,000 |
+
+Not in the table:
+- Staff: part-time support about ₱15-20k at 100 teachers, full-time about ₱35-40k at 250, a small team at 500.
+- Tax: about 3-8% of revenue. VAT (12%) once yearly sales pass ₱3M, around 455 teachers. Check with an accountant.
+- Churn: at 5% a month, 5 new teachers per 100 just to stay level.
+- School discounts: a 20% discount (about ₱440 a teacher) drops profit at 100 teachers from about ₱40k to about ₱29k.
+
+Milestones:
+1. 10 teachers: covers its costs.
+2. 100 teachers: part-time income, about ₱20-40k a month.
+3. 250 teachers: full-time income, about ₱60k a month.
+4. 500+ teachers: VAT registration and a small team.
+
+What changes as it grows:
+- Around 250 teachers: bigger Supabase compute (about $110) and error monitoring.
+- Around 500 teachers: about 750,000 runs a month, so the Docker runner server starts to pay off.
+- Gemini is two-thirds of variable cost. Cache similar drafts, cap drafts per teacher, or use a cheaper model past about 250 teachers.
+- Sell to schools on a flat plan (for example ₱2,500 a month for up to 8 teachers) instead of one teacher at a time.
+
+---
+
 ## 6. Order of work, in short
 
 1. Company basics, domain, privacy policy.
