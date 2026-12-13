@@ -261,3 +261,11 @@ Phases 4 and 5 can run beside phases 2 and 3, because they share nothing but the
 
 - Is the split worth it for the MVP? All-in-Vercel still works, and the split costs time and a second host. Revisit if launch dates slip.
 - Should the web app ever call the API from the browser (for live progress, for example)? If so, CORS and token refresh need work. Not needed for any phase above.
+
+## Update 2026-12-14: Strata accounts
+
+- **Supabase:** one new project on the Strata account (`wqofagqfytuyfzbneiab`, Southeast Asia) is shared by the web app and the API. All 37 migrations are applied. Old-project data was not restored; the built-in C Fundamentals Dungeon campaign is seeded by migration and matches. The old project stays as a safety net. ADR 0003 updated (pull request pending).
+- **Vercel:** `anneal-web` now exists on the Strata team. A preview of `development` serves the real app. The production branch is still `main` (blank starter) until the first real deploy, which is postponed by choice.
+- **Admin:** `/admin` opens only for emails in `ADMIN_EMAILS`. The first teacher account is made by signing up as a student and promoting it in the SQL editor. Later teachers use invite codes from `/admin`.
+- **Sign-up:** confirm-password field added (web pull request #3, merged).
+- **Still to do:** Sandbox snapshot built in the Strata team, then `SANDBOX_SNAPSHOT_ID` and `CODE_RUNNER=sandbox` set together; update `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` on the Strata `anneal-api` project; Supabase Site URL and redirect URLs; set `ADMIN_EMAILS` on Vercel; revoke the bypass secret; delete the old-project dump; later, a separate dev project.
