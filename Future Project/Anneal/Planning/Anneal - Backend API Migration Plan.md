@@ -83,10 +83,10 @@ Every slice follows the same pattern:
 
 | # | Decision | Recommendation |
 | :--- | :--- | :--- |
-| D1 | Where the API is hosted | Render web service (Starter $7 to begin). Vercel can also run Nest, but then there is little reason to split. |
+| D1 | Where the API is hosted | **Decided 2026-12-13: Vercel, as a separate project for `anneal-api`.** Same team and plan, so no new host or bill, and one place to deploy and set env variables. Render stays the fallback if a preview deployment of Nest 12 (ESM) fails, or if long-running servers are needed later. |
 | D2 | How the API reads data the student cannot see (for example `challenge_versions.starter_files` in Run) | Extend the RPCs so they return what the API needs. Do not give the API the service role key unless a slice cannot work without it. |
-| D3 | How Vercel Sandbox signs in from outside Vercel | Use `SANDBOX_VERCEL_TOKEN`, `SANDBOX_VERCEL_TEAM_ID` and `SANDBOX_VERCEL_PROJECT_ID` on the API host. Use a token with the smallest scope Vercel allows, and rotate it. |
-| D4 | Where work that continues after the answer is sent runs (grading, agent runs) | Start with in-process work and the job state already stored in the database. Add `@nestjs/bullmq` (needs Redis) only if restarts lose jobs. |
+| D3 | How Vercel Sandbox signs in | **Resolved by D1.** On Vercel the API signs in automatically (OIDC), so no long-lived token is stored on the API's host. The `SANDBOX_VERCEL_*` token is only for local development. If the API ever moves off Vercel, use a token with the smallest scope Vercel allows and rotate it. |
+| D4 | Where work that continues after the answer is sent runs (grading, agent runs) | A Vercel function can be frozen once it answers, so this work must use `waitUntil` (or Vercel Workflow or Queues for long jobs). Keep the job state in the database. Needed from phase 2; Run does not need it. Also note the API's rate-limit and auth caches are in memory and not shared between instances. Fine at pilot size; add a shared store later. |
 | D5 | What happens to plain database actions (classes, scores, workspace, admin, account) | Leave them in the web app. They are row-level security calls with little logic, and moving them adds a network hop for nothing. |
 | D6 | Observe (monitoring) | Optional. Re-add `ObserveModule` on its own branch if wanted. |
 
@@ -99,11 +99,13 @@ Record each answer in [[Anneal - Open Decisions]].
 ### Phase 0: Prepare (no feature code)
 
 - [ ] Rename the current branch: `git branch -m refactor/move-code-runner-to-api`
-- [ ] Fill `anneal-api/.env` from `.env.example`: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (same values as the web app's `NEXT_PUBLIC_SUPABASE_*`)
-- [ ] Delete `anneal-api/.env.local` (a stale copy of the web app's secrets)
-- [ ] Delete `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` from `anneal-web/.env.local` (placeholders the web app never reads)
-- [ ] Start the API and call `GET /api/v1/me` with a real user token. Expect `{ id, role, displayName }`.
-- [ ] Decide D1 to D5
+- [x] Fill `anneal-api/.env` from `.env.example`: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (same values as the web app's `NEXT_PUBLIC_SUPABASE_*`)
+- [x] Delete `anneal-api/.env.local` (a stale copy of the web app's secrets)
+- [x] Delete `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` from `anneal-web/.env.local` (placeholders the web app never reads)
+- [x] Start the API and call `GET /api/v1/me` with a real user token. Expect `{ id, role, displayName }`.
+- [x] D1 decided: Vercel (D3 follows from it). D2, D4 and D5 are still open.
+- [ ] Try a **preview deployment of `anneal-api` on Vercel** (a throwaway project): confirm Nest 12 with ESM builds and starts, `/health` answers, and note the build settings. If it fails, fall back to Render and restore the D3 token steps.
+- [ ] Decide D2, D4 and D5
 
 **Done when:** `/api/v1/me` answers for a teacher and a student, and the decisions are recorded.
 
@@ -118,7 +120,7 @@ Branches: `refactor/move-code-runner-to-api` (API) and the same name in `anneal-
 **API:**
 
 - [ ] Copy `lib/runner/` (run, sandbox, sandbox-vercel, judge0, mysql, interpret, compare, types, server) and `lib/runner/languages/` (c, java, sql) into `src/runner/`
-- [ ] Replace `server-only` and `lib/env` with Nest `ConfigService`. Add to `envSchema`: `CODE_RUNNER`, `SANDBOX_SNAPSHOT_ID`, `SANDBOX_VERCEL_*`, `JUDGE0_URL`, `MYSQL_RUNNER_URL`, `MYSQL_RUNNER_TOKEN`
+- [ ] Replace `server-only` and `lib/env` with Nest `ConfigService`. Add to `envSchema`: `CODE_RUNNER`, `SANDBOX_SNAPSHOT_ID`, `SANDBOX_VERCEL_*` (local development only; deployed on Vercel it signs in by OIDC), `JUDGE0_URL`, `MYSQL_RUNNER_URL`, `MYSQL_RUNNER_TOKEN`
 - [ ] Copy the runner tests (Vitest already). Keep the `*.live.test.ts` files out of CI.
 - [ ] Copy the slicing helpers Run needs from `fix-set`, `complete-set`, `order-set` and `write-set`
 - [ ] Add an `assignments` module: `POST /api/v1/assignments/:id/run`, `@Can(RolePolicy, 'student')`. The body is `{ code, problemId? }`. The answer keeps the shape of today's `RunResult`.
@@ -207,13 +209,16 @@ Each environment needs its own values: local `.env` files, Vercel preview, Verce
 
 ## 7. Hosting the API
 
-- [ ] Create the API service on the chosen host (D1), from the `anneal-api` repo, branch `main` for production
-- [ ] Build `npm ci && npm run build`, start `npm run start:prod`, health check path `/health`
-- [ ] Set `NODE_ENV=production`, `CORS_ORIGINS` (the web app's address), `TRUST_PROXY_HOPS=1` behind the host's proxy, plus the variables for the phases already done
-- [ ] Set `API_URL` in Vercel to the API's address
-- [ ] Choose a region close to Supabase and to Vercel's function region, so the extra hop stays short
+- [ ] Create a second Vercel project from the `anneal-api` repo, branch `main` for production (D1). Follow Vercel's NestJS guide for the build settings.
+- [ ] Set `NODE_ENV=production`, `CORS_ORIGINS` (the web app's address), `TRUST_PROXY_HOPS=1` (Vercel's proxy), `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, plus the variables for the phases already done. Set them separately for preview and production.
+- [ ] Check `/health` answers on the deployed address
+- [ ] Set `API_URL` in the web project to the API's address
+- [ ] Put the API in the same region as the web project's functions and as Supabase, so the extra hop stays short
+- [ ] Link the project with `vercel link`, so Sandbox OIDC works; do not copy `SANDBOX_VERCEL_*` tokens into production
 
-**Cost:** expect about ₱450 to ₱1,600 a month more than all-in-Vercel (host plan, plus Redis if D4 needs it). Sandbox, Gemini and Supabase costs do not change; they only move to a different caller.
+**Cost:** no new host. A second Vercel project on the same plan adds no seat; its functions are billed by usage like the web project's, so expect a small increase from the extra hop and any `waitUntil` time. If D4 later needs Redis or a queue, add that then. Sandbox, Gemini and Supabase costs do not change; they only move to a different caller.
+
+**Fallback:** if the preview deployment does not work, host on Render (Starter $7, about ₱450 a month to start) and add the `SANDBOX_VERCEL_*` token there.
 
 ---
 
@@ -235,7 +240,7 @@ Each environment needs its own values: local `.env` files, Vercel preview, Verce
 | Phase | Size | Depends on |
 | :--- | :--- | :--- |
 | 0. Prepare | Small | — |
-| 1. Student Run | Medium | 0, D2, D3 |
+| 1. Student Run | Medium | 0, D2 |
 | 2. Submit and grading | Large | 1, D4 |
 | 3. Arcade | Small | 2 |
 | 4. Teacher checks | Small | 1 |
