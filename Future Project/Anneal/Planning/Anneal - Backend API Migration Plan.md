@@ -83,7 +83,7 @@ Every slice follows the same pattern:
 
 | # | Decision | Recommendation |
 | :--- | :--- | :--- |
-| D1 | Where the API is hosted | **Decided 2026-12-13: Vercel, as a separate project for `anneal-api`.** Same team and plan, so no new host or bill, and one place to deploy and set env variables. Render stays the fallback if a preview deployment of Nest 12 (ESM) fails, or if long-running servers are needed later. |
+| D1 | Where the API is hosted | **Decided 2026-12-13: Vercel, as a separate project for `anneal-api`. Confirmed working on a preview deployment the same day.** It needed three code fixes (pull request #9 in `anneal-api`, ADR 0004): our own rate limiter instead of the CommonJS `@nestjs/throttler`, a helmet import that type-checks on Vercel, and starting through Express on Vercel. Render stays the fallback if more Vercel quirks appear. **Plan caveat:** a Hobby team only builds commits by its GitHub owner, so a second committer needs the Pro plan with them added as a member. |
 | D2 | How the API reads data the student cannot see (for example `challenge_versions.starter_files` in Run) | Extend the RPCs so they return what the API needs. Do not give the API the service role key unless a slice cannot work without it. |
 | D3 | How Vercel Sandbox signs in | **Resolved by D1.** On Vercel the API signs in automatically (OIDC), so no long-lived token is stored on the API's host. The `SANDBOX_VERCEL_*` token is only for local development. If the API ever moves off Vercel, use a token with the smallest scope Vercel allows and rotate it. |
 | D4 | Where work that continues after the answer is sent runs (grading, agent runs) | A Vercel function can be frozen once it answers, so this work must use `waitUntil` (or Vercel Workflow or Queues for long jobs). Keep the job state in the database. Needed from phase 2; Run does not need it. Also note the API's rate-limit and auth caches are in memory and not shared between instances. Fine at pilot size; add a shared store later. |
@@ -104,7 +104,10 @@ Record each answer in [[Anneal - Open Decisions]].
 - [x] Delete `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` from `anneal-web/.env.local` (placeholders the web app never reads)
 - [x] Start the API and call `GET /api/v1/me` with a real user token. Expect `{ id, role, displayName }`.
 - [x] D1 decided: Vercel (D3 follows from it). D2, D4 and D5 are still open.
-- [ ] Try a **preview deployment of `anneal-api` on Vercel** (a throwaway project): confirm Nest 12 with ESM builds and starts, `/health` answers, and note the build settings. If it fails, fall back to Render and restore the D3 token steps.
+- [x] Preview deployment of `anneal-api` on Vercel works (Strata Hobby team): `/health` 200, and a signed-in `/api/v1/me` returned the profile and role. Needed the three fixes in pull request #9.
+- [x] Pull request #9 merged into `development` (2026-12-13)
+- [ ] Decide where the production API project lives: the web app's team (Pro, sandbox sign-in by OIDC) or a Pro upgrade of the Strata team. The Strata Hobby project was a test.
+- [ ] Revoke the "Protection Bypass for Automation" secret that `vercel curl` added to the Strata test project, if that project stays
 - [ ] Decide D2, D4 and D5
 
 **Done when:** `/api/v1/me` answers for a teacher and a student, and the decisions are recorded.
